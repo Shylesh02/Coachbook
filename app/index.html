@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<meta name="theme-color" content="#185FA5"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="CoachBook"/>
+<title>CoachBook</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a;max-width:480px;margin:0 auto;min-height:100vh}
+input,select,button{font-family:inherit;font-size:14px}
+button{cursor:pointer}
+
+/* Header */
+.topbar{background:#185FA5;color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:17px;font-weight:600}
+.topbar-right{display:flex;gap:8px}
+
+/* Nav */
+.nav{display:flex;background:#fff;border-bottom:1px solid #e5e5e5;position:sticky;top:52px;z-index:9}
+.nav button{flex:1;padding:12px 4px;font-size:13px;border:none;background:transparent;color:#666;border-bottom:2px solid transparent}
+.nav button.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:500}
+
+/* Content */
+.content{padding:16px}
+
+/* Metric cards */
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.metric{background:#fff;border-radius:12px;padding:14px;border:1px solid #eee}
+.metric-label{font-size:11px;color:#888;margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:600;color:#1a1a1a}
+.metric-val.red{color:#A32D2D}
+
+/* Cards */
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #eee}
+.card.highlight{border-color:#185FA5}
+
+/* Avatar */
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+
+/* Athlete row */
+.ath-row{display:flex;align-items:center;gap:10px}
+.ath-info{flex:1;min-width:0}
+.ath-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ath-sub{font-size:12px;color:#888;margin-top:1px}
+.ath-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* Badges */
+.badge{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500}
+.badge.paid{background:#EAF3DE;color:#3B6D11}
+.badge.unpaid{background:#FCEBEB;color:#A32D2D}
+.plan-tag{font-size:11px;padding:2px 8px;border-radius:20px;background:#E6F1FB;color:#185FA5;display:inline-block;margin-top:4px}
+
+/* Buttons */
+.btn{padding:7px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#333;font-size:13px}
+.btn-primary{padding:7px 14px;border-radius:8px;border:none;background:#185FA5;color:#fff;font-size:13px;font-weight:500}
+.btn-sm{padding:5px 10px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#555;font-size:12px}
+.btn-danger{border:none;background:none;color:#A32D2D;font-size:12px;padding:4px 0}
+.btn-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:#185FA5;color:#fff;font-size:26px;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(24,95,165,0.4)}
+
+/* Form */
+.form-group{margin-bottom:10px}
+.form-label{font-size:12px;color:#666;margin-bottom:4px;display:block}
+.form-input{width:100%;padding:9px 11px;border-radius:8px;border:1px solid #ddd;font-size:14px;background:#fff;color:#1a1a1a}
+.form-input:focus{outline:none;border-color:#185FA5}
+.form-row{display:flex;gap:8px;margin-top:10px}
+.hint{font-size:12px;color:#888;margin-top:-6px;margin-bottom:8px}
+
+/* Section label */
+.section-label{font-size:12px;color:#888;margin-bottom:8px;margin-top:4px}
+
+/* Plan card */
+.plan-card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #eee}
+.plan-name{font-size:15px;font-weight:500}
+.plan-meta{font-size:12px;color:#888;margin:3px 0 8px}
+.plan-details{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* History row */
+.hist-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0f0}
+.hist-month{font-size:13px}
+.hist-right{display:flex;align-items:center;gap:8px}
+.hist-date{font-size:11px;color:#888}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:#aaa;font-size:14px}
+
+/* Month selector */
+.month-row{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.month-row select{flex:1;padding:7px 10px;border-radius:8px;border:1px solid #ddd;font-size:13px;background:#fff}
+.month-count{font-size:12px;color:#888;white-space:nowrap}
+
+/* Modal overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;display:flex;align-items:flex-end}
+.sheet{background:#fff;border-radius:16px 16px 0 0;padding:20px 16px 32px;width:100%;max-height:90vh;overflow-y:auto}
+.sheet-title{font-size:16px;font-weight:600;margin-bottom:16px}
+.hidden{display:none}
+
+/* Install banner */
+.install-banner{background:#E6F1FB;border:1px solid #b5d4f4;border-radius:10px;padding:12px;margin-bottom:14px;font-size:13px;color:#185FA5;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>⚽ CoachBook</h1>
+  <div class="topbar-right">
+    <button class="btn-primary" onclick="openSheet('athlete')" style="padding:6px 12px;font-size:13px">+ Add</button>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="switchTab('dashboard',this)">Dashboard</button>
+  <button onclick="switchTab('structure',this)">Fee Structure</button>
+  <button onclick="switchTab('history',this)">History</button>
+</div>
+
+<div class="content">
+  <!-- Install banner -->
+  <div class="install-banner hidden" id="installBanner">
+    📲 Add to home screen for app-like experience
+    <button class="btn-primary" style="font-size:12px;padding:5px 10px" onclick="installPWA()">Install</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard">
+    <div class="metrics">
+      <div class="metric"><div class="metric-label">Collected</div><div class="metric-val" id="m-collected">₹0</div></div>
+      <div class="metric"><div class="metric-label">Pending</div><div class="metric-val red" id="m-pending">₹0</div></div>
+    </div>
+    <div class="month-row">
+      <select id="monthPicker" onchange="renderDashboard()"></select>
+      <span class="month-count" id="paidCount">0/0 paid</span>
+    </div>
+    <div id="unpaid-list"></div>
+    <div id="paid-list"></div>
+    <div id="remove-list" style="margin-top:12px"></div>
+  </div>
+
+  <!-- FEE STRUCTURE -->
+  <div id="tab-structure" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <span style="font-size:13px;color:#888" id="plan-count">0 plans</span>
+      <button class="btn-primary" onclick="openSheet('plan')">+ New plan</button>
+    </div>
+    <div id="plan-list"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="tab-history" class="hidden">
+    <p style="font-size:13px;color:#888;margin-bottom:12px">Tap an athlete to view payment history.</p>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- ADD ATHLETE SHEET -->
+<div class="overlay hidden" id="sheet-athlete">
+  <div class="sheet">
+    <div class="sheet-title">New athlete</div>
+    <div class="form-group">
+      <label class="form-label">Full name *</label>
+      <input class="form-input" id="f-name" placeholder="e.g. Arjun Kumar"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sport / Batch</label>
+      <input class="form-input" id="f-sport" placeholder="e.g. Cricket U-16"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Fee structure</label>
+      <select class="form-input" id="f-plan"></select>
+    </div>
+    <div class="form-row">
+      <button class="btn-primary" style="flex:1" onclick="saveAthlete()">Save athlete</button>
+      <button class="btn" onclick="closeSheet('athlete')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD PLAN SHEET -->
+<div class="overlay hidden" id="sheet-plan">
+  <div class="sheet">
+    <div class="sheet-title" id="plan-sheet-title">New fee plan</div>
+    <input type="hidden" id="f-plan-id"/>
+    <div class="form-group">
+      <label class="form-label">Plan name *</label>
+      <input class="form-input" id="f-pname" placeholder='e.g. "3-Month Pack"'/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Duration</label>
+      <select class="form-input" id="f-ptype" onchange="toggleCustom()">
+        <option value="monthly">Monthly (1 month)</option>
+        <option value="quarterly">Quarterly (3 months)</option>
+        <option value="halfyearly">Half-Yearly (6 months)</option>
+        <option value="yearly">Yearly (12 months)</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+    <div class="form-group hidden" id="custom-months-group">
+      <label class="form-label">Number of months *</label>
+      <input class="form-input" id="f-pcustom" type="number" min="1" placeholder="e.g. 2" oninput="updatePerMonth()"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Total amount (₹) *</label>
+      <input class="form-input" id="f-pamount" type="number" placeholder="e.g. 3000" oninput="updatePerMonth()"/>
+    </div>
+    <div class="hint" id="per-month-hint"></div>
+    <div class="form-row">
+      <button class="btn-primary" style="flex:1" onclick="savePlan()">Save plan</button>
+      <button class="btn" onclick="closeSheet('plan')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const now=new Date();
+const COLORS=["#185FA5","#0F6E56","#993C1D","#993556","#3B6D11","#534AB7","#854F0B"];
+
+let athletes=JSON.parse(localStorage.getItem("ft_athletes")||"[]");
+let payments=JSON.parse(localStorage.getItem("ft_payments")||"{}");
+let plans=JSON.parse(localStorage.getItem("ft_plans")||"[]");
+let expandedHistory=null;
+let deferredPrompt=null;
+
+function save(){
+  localStorage.setItem("ft_athletes",JSON.stringify(athletes));
+  localStorage.setItem("ft_payments",JSON.stringify(payments));
+  localStorage.setItem("ft_plans",JSON.stringify(plans));
+}
+
+function months6(){
+  return Array.from({length:6},(_,i)=>{
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`;
+  });
+}
+function monthLabel(ym){const[y,m]=ym.split("-");return `${MONTHS[parseInt(m)-1]} ${y}`;}
+function currentMonth(){return document.getElementById("monthPicker").value||(()=>{const d=now;return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`})();}
+function initials(n){return n.trim().split(" ").map(w=>w[0]||"").join("").toUpperCase().slice(0,2);}
+function avatarColor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))%COLORS.length;return COLORS[h];}
+function planDuration(p){if(!p)return 1;if(p.type==="monthly")return 1;if(p.type==="quarterly")return 3;if(p.type==="halfyearly")return 6;if(p.type==="yearly")return 12;return parseInt(p.customMonths)||1;}
+function getPlan(id){return plans.find(p=>p.id===id)||null;}
+function isPaid(aid,m){return !!payments[`${aid}-${m}`];}
+function paidDate(aid,m){return payments[`${aid}-${m}`]?.date||"";}
+function fmt(n){return "₹"+Math.round(n).toLocaleString("en-IN");}
+
+function initMonthPicker(){
+  const sel=document.getElementById("monthPicker");
+  sel.innerHTML="";
+  months6().forEach(m=>{
+    const o=document.createElement("option");
+    o.value=m;o.textContent=monthLabel(m);
+    sel.appendChild(o);
+  });
+}
+
+function switchTab(tab,btn){
+  ["dashboard","structure","history"].forEach(t=>{
+    document.getElementById("tab-"+t).classList.toggle("hidden",t!==tab);
+  });
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  if(tab==="dashboard")renderDashboard();
+  if(tab==="structure")renderPlans();
+  if(tab==="history")renderHistory();
+}
+
+function renderDashboard(){
+  const m=currentMonth();
+  const paid=athletes.filter(a=>isPaid(a.id,m));
+  const unpaid=athletes.filter(a=>!isPaid(a.id,m));
+  const collected=paid.reduce((s,a)=>{const p=getPlan(a.planId);return s+(p?p.amount:0);},0);
+  const pending=unpaid.reduce((s,a)=>{const p=getPlan(a.planId);return s+(p?p.amount:0);},0);
+  document.getElementById("m-collected").textContent=fmt(collected);
+  document.getElementById("m-pending").textContent=fmt(pending);
+  document.getElementById("paidCount").textContent=`${paid.length}/${athletes.length} paid`;
+
+  function athCard(a,isPd){
+    const plan=getPlan(a.planId);
+    const planLabel=plan?`${plan.name} · ${fmt(plan.amount)}/${planDuration(plan)===1?"mo":planDuration(plan)+"mo"}`:"";
+    const dt=paidDate(a.id,m);
+    return `<div class="card">
+      <div class="ath-row">
+        <div class="avatar" style="background:${avatarColor(a.name)}">${initials(a.name)}</div>
+        <div class="ath-info">
+          <div class="ath-name">${a.name}</div>
+          <div class="ath-sub">${a.sport||"Athlete"}</div>
+          ${plan?`<span class="plan-tag">${planLabel}</span>`:""}
+        </div>
+        <div class="ath-actions">
+          <span class="badge ${isPd?"paid":"unpaid"}">${isPd?"Paid":"Unpaid"}</span>
+          ${isPd
+            ?`<button class="btn-sm" onclick="togglePaid('${a.id}')">Undo</button>`
+            :`<button class="btn-primary" style="font-size:12px;padding:5px 12px" onclick="togglePaid('${a.id}')">Mark paid</button>`
+          }
+        </div>
+      </div>
+      ${isPd&&dt?`<div style="font-size:11px;color:#888;margin-top:6px;padding-left:48px">Paid on ${dt}</div>`:""}
+    </div>`;
+  }
+
+  const ul=document.getElementById("unpaid-list");
+  const pl=document.getElementById("paid-list");
+  ul.innerHTML=(unpaid.length?`<div class="section-label">Unpaid</div>`:"") + unpaid.map(a=>athCard(a,false)).join("");
+  pl.innerHTML=(paid.length?`<div class="section-label" style="margin-top:8px">Paid</div>`:"") + paid.map(a=>athCard(a,true)).join("");
+
+  if(athletes.length===0){
+    ul.innerHTML=`<div class="empty">No athletes yet.<br>Tap <b>+ Add</b> to get started.</div>`;
+  }
+
+  document.getElementById("remove-list").innerHTML=athletes.map(a=>
+    `<button class="btn-danger" onclick="removeAthlete('${a.id}')">🗑 Remove ${a.name}</button>`
+  ).join("<br/>");
+}
+
+function togglePaid(aid){
+  const m=currentMonth();
+  const key=`${aid}-${m}`;
+  if(payments[key])delete payments[key];
+  else payments[key]={date:new Date().toLocaleDateString("en-IN")};
+  save();renderDashboard();
+}
+
+function removeAthlete(id){
+  if(!confirm("Remove this athlete?"))return;
+  athletes=athletes.filter(a=>a.id!==id);
+  Object.keys(payments).forEach(k=>{if(k.startsWith(id+"-"))delete payments[k];});
+  save();renderDashboard();renderHistory();
+}
+
+function renderPlans(){
+  document.getElementById("plan-count").textContent=`${plans.length} plan${plans.length!==1?"s":""}`;
+  const el=document.getElementById("plan-list");
+  if(!plans.length){el.innerHTML=`<div class="empty">No plans yet.<br>Tap <b>+ New plan</b> to create one.</div>`;return;}
+  el.innerHTML=plans.map(p=>{
+    const dur=planDuration(p);
+    const ppm=Math.round(p.amount/dur);
+    const users=athletes.filter(a=>a.planId===p.id).map(a=>a.name).join(", ");
+    const typeLabel={monthly:"Monthly",quarterly:"Quarterly (3mo)",halfyearly:"Half-Yearly (6mo)",yearly:"Yearly (12mo)",custom:`Custom (${p.customMonths}mo)`}[p.type];
+    return `<div class="plan-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div style="flex:1">
+          <div class="plan-name">${p.name}</div>
+          <div class="plan-meta">${typeLabel}</div>
+          <div class="plan-details">
+            <span class="plan-tag" style="font-size:13px">${fmt(p.amount)} total</span>
+            ${dur>1?`<span style="font-size:12px;color:#888">${fmt(ppm)}/mo avg</span>`:""}
+          </div>
+          ${users?`<div style="font-size:12px;color:#888;margin-top:8px">👥 ${users}</div>`:""}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-left:8px">
+          <button class="btn-sm" onclick="editPlan('${p.id}')">✏️ Edit</button>
+          <button class="btn-sm" style="color:#A32D2D" onclick="deletePlan('${p.id}')">🗑 Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function deletePlan(id){
+  if(!confirm("Delete this plan?"))return;
+  plans=plans.filter(p=>p.id!==id);
+  save();renderPlans();
+}
+
+function editPlan(id){
+  const p=plans.find(pl=>pl.id===id);
+  if(!p)return;
+  document.getElementById("f-plan-id").value=p.id;
+  document.getElementById("f-pname").value=p.name;
+  document.getElementById("f-ptype").value=p.type;
+  document.getElementById("f-pamount").value=p.amount;
+  document.getElementById("f-pcustom").value=p.customMonths||"";
+  document.getElementById("plan-sheet-title").textContent="Edit plan";
+  toggleCustom();updatePerMonth();
+  openSheet("plan");
+}
+
+function renderHistory(){
+  const el=document.getElementById("history-list");
+  if(!athletes.length){el.innerHTML=`<div class="empty">No athletes yet.</div>`;return;}
+  el.innerHTML=athletes.map(a=>{
+    const plan=getPlan(a.planId);
+    const isOpen=expandedHistory===a.id;
+    const rows=isOpen?months6().map(m=>{
+      const pd=isPaid(a.id,m);const dt=paidDate(a.id,m);
+      return `<div class="hist-row">
+        <span class="hist-month">${monthLabel(m)}</span>
+        <div class="hist-right">
+          ${dt?`<span class="hist-date">${dt}</span>`:""}
+          <span class="badge ${pd?"paid":"unpaid"}">${pd?"Paid":"Unpaid"}</span>
+        </div>
+      </div>`;
+    }).join(""):"";
+    return `<div class="card" style="cursor:pointer;margin-bottom:${isOpen?0:10}px;${isOpen?"border-radius:12px 12px 0 0;border-bottom:none":""}" onclick="toggleHistory('${a.id}')">
+      <div class="ath-row">
+        <div class="avatar" style="background:${avatarColor(a.name)}">${initials(a.name)}</div>
+        <div class="ath-info">
+          <div class="ath-name">${a.name}</div>
+          <div class="ath-sub">${a.sport||"Athlete"}</div>
+          ${plan?`<span class="plan-tag">${plan.name}</span>`:""}
+        </div>
+        <span style="color:#aaa;font-size:18px">${isOpen?"▲":"▼"}</span>
+      </div>
+    </div>
+    ${isOpen?`<div class="card" style="border-radius:0 0 12px 12px;border-top:none;padding:0 14px 8px">${rows}</div>`:""}`;
+  }).join("");
+}
+
+function toggleHistory(id){
+  expandedHistory=expandedHistory===id?null:id;
+  renderHistory();
+}
+
+/* Sheets */
+function openSheet(type){
+  if(type==="athlete"){
+    const sel=document.getElementById("f-plan");
+    sel.innerHTML=`<option value="">-- No plan --</option>`+plans.map(p=>`<option value="${p.id}">${p.name} — ${fmt(p.amount)}/${planDuration(p)===1?"mo":planDuration(p)+"mo"}</option>`).join("");
+    document.getElementById("f-name").value="";
+    document.getElementById("f-sport").value="";
+    sel.value="";
+  }
+  if(type==="plan"){
+    if(!document.getElementById("f-plan-id").value){
+      document.getElementById("plan-sheet-title").textContent="New fee plan";
+      document.getElementById("f-plan-id").value="";
+      document.getElementById("f-pname").value="";
+      document.getElementById("f-ptype").value="monthly";
+      document.getElementById("f-pamount").value="";
+      document.getElementById("f-pcustom").value="";
+      document.getElementById("per-month-hint").textContent="";
+      toggleCustom();
+    }
+  }
+  document.getElementById("sheet-"+type).classList.remove("hidden");
+}
+function closeSheet(type){
+  document.getElementById("sheet-"+type).classList.add("hidden");
+  document.getElementById("f-plan-id").value="";
+}
+
+function saveAthlete(){
+  const name=document.getElementById("f-name").value.trim();
+  if(!name){alert("Please enter a name.");return;}
+  athletes.push({id:Date.now().toString(),name,sport:document.getElementById("f-sport").value.trim(),planId:document.getElementById("f-plan").value});
+  save();closeSheet("athlete");renderDashboard();renderHistory();
+}
+
+function savePlan(){
+  const name=document.getElementById("f-pname").value.trim();
+  const type=document.getElementById("f-ptype").value;
+  const amount=parseFloat(document.getElementById("f-pamount").value);
+  const customMonths=document.getElementById("f-pcustom").value;
+  if(!name||!amount){alert("Please fill in name and amount.");return;}
+  if(type==="custom"&&!customMonths){alert("Please enter number of months.");return;}
+  const editId=document.getElementById("f-plan-id").value;
+  const plan={id:editId||Date.now().toString(),name,type,amount,customMonths};
+  if(editId) plans=plans.map(p=>p.id===editId?plan:p);
+  else plans.push(plan);
+  save();closeSheet("plan");renderPlans();
+}
+
+function toggleCustom(){
+  const isCustom=document.getElementById("f-ptype").value==="custom";
+  document.getElementById("custom-months-group").classList.toggle("hidden",!isCustom);
+  updatePerMonth();
+}
+
+function updatePerMonth(){
+  const type=document.getElementById("f-ptype").value;
+  const amount=parseFloat(document.getElementById("f-pamount").value)||0;
+  const custom=parseInt(document.getElementById("f-pcustom").value)||1;
+  const dur=type==="monthly"?1:type==="quarterly"?3:type==="halfyearly"?6:type==="yearly"?12:custom;
+  const hint=document.getElementById("per-month-hint");
+  hint.textContent=amount&&dur>1?`≈ ${fmt(amount/dur)} per month average`:"";
+}
+
+/* PWA install */
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById("installBanner").classList.remove("hidden");
+});
+function installPWA(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.then(()=>{deferredPrompt=null;document.getElementById("installBanner").classList.add("hidden");});}
+}
+window.addEventListener("appinstalled",()=>{document.getElementById("installBanner").classList.add("hidden");});
+
+/* Init */
+initMonthPicker();
+renderDashboard();
+</script>
+</body>
+</html>
